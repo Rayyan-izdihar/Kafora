@@ -19,6 +19,17 @@ Web simulasi pemesanan untuk kedai kopi. Pelanggan memilih menu, mengisi nama da
   <img src="https://img.shields.io/badge/GSAP-88CE02?style=flat-square&logo=greensock&logoColor=black" alt="GSAP" />
 </p>
 
+<p align="center">
+  <a href="#tentang-proyek">Tentang</a> ·
+  <a href="#tampilan">Tampilan</a> ·
+  <a href="#fitur">Fitur</a> ·
+  <a href="#teknologi">Teknologi</a> ·
+  <a href="#cara-menjalankan">Instalasi</a> ·
+  <a href="#struktur-folder">Struktur</a> ·
+  <a href="#menyesuaikan-untuk-kedaimu">Kustomisasi & catatan</a> ·
+  <a href="#ide-pengembangan">Pengembangan</a>
+</p>
+
 </div>
 
 ---
