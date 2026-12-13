@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="src/assets/logo-kafora.svg" alt="Logo Kafora" width="110" />
-
-# Kafora
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/header-gelap.svg" />
+    <img src="docs/mark-header-terang.svg" alt="Kafora" height="64" />
+  </picture>
+</h1>
 
 **Pesan sendiri dari meja, tanpa antre.**
 
@@ -20,25 +23,31 @@ Web simulasi pemesanan untuk kedai kopi. Pelanggan memilih menu, mengisi nama da
 
 ---
 
-## Tampilan
-
-| Beranda | Menu |
-| :---: | :---: |
-| ![Beranda](docs/beranda.png) | ![Menu](docs/menu.png) |
-
-| Riwayat Pesanan |
-| :---: |
-| ![Riwayat](docs/riwayat.png) |
-
-| Struk | Tampilan di HP |
-| :---: | :---: |
-| ![Struk](docs/struk.png) | ![Mobile](docs/mobile.png) |
-
 ## Tentang proyek
 
 Kafora adalah contoh antarmuka pemesanan mandiri untuk kedai kopi. Pelanggan cukup duduk di meja, memilih menu dari ponsel atau laptop, lalu mengirim pesanan tanpa perlu antre di kasir.
 
 Proyek ini **hanya simulasi dari sisi pelanggan**. Tidak ada server, database, ataupun pembayaran. Semua data tersimpan di browser pengguna.
+
+## Tampilan
+
+<p align="center">
+  <img src="docs/beranda.png" alt="Halaman beranda" width="100%" />
+  <br />
+  <sub><b>Beranda</b></sub>
+</p>
+
+| Menu | Riwayat Pesanan |
+| :---: | :---: |
+| ![Menu](docs/menu.png) | ![Riwayat](docs/riwayat.png) |
+
+<p align="center">
+  <img src="docs/struk.png" alt="Struk pesanan" height="450" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/mobile.png" alt="Tampilan di HP" height="450" />
+  <br />
+  <sub><b>Struk pesanan</b> dan <b>tampilan di HP</b></sub>
+</p>
 
 ## Fitur
 
