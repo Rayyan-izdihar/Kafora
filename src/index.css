@@ -1,0 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", system-ui, sans-serif;
+
+  --color-cream: #FBEBD3;
+  --color-tan: #D9A878;
+  --color-coffee: #7B5446;
+  --color-ink: #3B2A24;
+  --animate-masuk: masuk 0.4s ease-out;
+
+  @keyframes masuk {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}

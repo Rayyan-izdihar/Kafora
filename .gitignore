@@ -1,0 +1,30 @@
+# Dependensi
+node_modules
+
+# Hasil build
+dist
+dist-ssr
+*.local
+
+# Log
+logs
+*.log
+npm-debug.log*
+
+# Cache TypeScript
+*.tsbuildinfo
+
+# Environment (bisa berisi rahasia)
+.env
+.env.*
+
+# Editor dan sistem
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
