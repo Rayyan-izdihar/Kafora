@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Struk } from '../types'
-import { formatRupiah, teksPilihan } from '../utils/format'
+import { formatRupiah, formatWaktu, teksPilihan } from '../utils/format'
 
 interface StrukPesananProps {
     struk: Struk
@@ -43,7 +43,7 @@ function StrukPesanan({ struk, onTutup }: StrukPesananProps) {
                 <h3 className="mt-3 text-xl font-extrabold">Pesanan diterima</h3>
                 <p className="mt-3 inline-block rounded-full bg-coffee px-6 py-2 text-2xl font-extrabold text-cream">Meja {struk.meja}</p>
                 <p className="mt-3 font-semibold">Atas nama {struk.nama}</p>
-                <p className="text-sm font-semibold text-coffee/70">Dipesan pukul {struk.waktu}</p>
+                <p className="text-sm font-semibold text-coffee/70">Dipesan {formatWaktu(struk.dibuat)}</p>
             </div>
 
             <Pemisah />

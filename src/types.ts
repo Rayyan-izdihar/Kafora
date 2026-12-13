@@ -33,7 +33,7 @@ export interface ItemPesanan extends Menu {
 export interface Struk {
   nama: string
   meja: string
-  waktu: string
+  dibuat: number
   item: ItemPesanan[]
   totalItem: number
   totalHarga: number

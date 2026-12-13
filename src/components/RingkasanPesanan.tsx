@@ -65,7 +65,7 @@ function RingkasanPesanan({ pesanan, totalItem, totalHarga, onUbahJumlah, onKoso
                    <div className="flex justify-center">
                         <button
                             type="button"
-                            className="w-fit cursor-pointer rounded-full mt-2 bg-coffee px-6 py-3 text-sm font-bold text-cream transition hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+                            className="w-fit cursor-pointer rounded-full mt-2 bg-coffee px-6 py-3 text-sm font-bold text-cream transition hover:shadow-lg active:scale-95"
                             onClick={() => onKosongkan()}
                         >
                             Kosongkan pesanan

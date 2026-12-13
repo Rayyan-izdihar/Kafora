@@ -15,3 +15,12 @@ export const buatKunci = (id: number, pilihan?: PilihanMenu): string =>
 
 export const teksPilihan = (pilihan?: PilihanMenu): string =>
   pilihan ? `${pilihan.gula}, ${pilihan.es}` : ''
+
+export const formatWaktu = (waktu: number): string =>
+  new Date(waktu).toLocaleString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })

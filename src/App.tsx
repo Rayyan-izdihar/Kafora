@@ -6,11 +6,13 @@ import MenuCard from './components/MenuCard'
 import RingkasanPesanan from './components/RingkasanPesanan'
 import FormPesan from './components/FormPesan'
 import StrukPesanan from './components/StrukPesanan'
+import RiwayatPesanan from './components/RiwayatPesanan'
 import Footer from './components/Footer'
 
 import logo from './assets/logo-kafora.svg'
 import { detailMenu } from './data/menu'
 import { SITUS } from './config'
+import { useLocalStorage } from './hooks/useLocalStorage'
 import { buatKunci, hitungTotal } from './utils/format'
 import type { ItemPesanan, Menu, PilihanKategori, PilihanMenu, Struk, Urutan } from './types'
 
@@ -20,11 +22,15 @@ const langkahPesan = [
     { judul: 'Tunggu di meja', isi: 'Pesananmu diantar ke meja.' },
 ]
 
+// Riwayat paling banyak menyimpan 20 pesanan terakhir
+const BATAS_RIWAYAT = 20
+
 function App() {
     const [kategoriDipilih, setKategori] = useState<PilihanKategori>('Semua')
     const [kataKunci, setKataKunci] = useState('')
     const [urutan, setUrutan] = useState<Urutan>('Bawaan')
-    const [pesanan, setPesanan] = useState<ItemPesanan[]>([])
+    const [pesanan, setPesanan] = useLocalStorage<ItemPesanan[]>('kafora:pesanan', [], Array.isArray)
+    const [riwayat, setRiwayat] = useLocalStorage<Struk[]>('kafora:riwayat', [], Array.isArray)
     const [struk, setStruk] = useState<Struk | null>(null)
 
     const { totalItem, totalHarga } = hitungTotal(pesanan)
@@ -64,15 +70,28 @@ function App() {
     const kosongkanPesanan = () => setPesanan([])
 
     const kirimPesanan = (data: { nama: string; meja: string }) => {
-        setStruk({
+        const strukBaru: Struk = {
             nama: data.nama.trim(),
             meja: data.meja.trim(),
-            waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+            dibuat: Date.now(),
             item: pesanan,
             totalItem,
             totalHarga,
-        })
+        }
+
+        setRiwayat((lama) => [strukBaru, ...lama].slice(0, BATAS_RIWAYAT))
+        setStruk(strukBaru)
         setPesanan([])
+    }
+
+    const hapusRiwayat = (dibuat: number) => {
+        setRiwayat((lama) => lama.filter((item) => item.dibuat !== dibuat))
+        if (struk?.dibuat === dibuat) setStruk(null)
+    }
+
+    const hapusSemuaRiwayat = () => {
+        setRiwayat([])
+        setStruk(null)
     }
 
     return (
@@ -151,12 +170,19 @@ function App() {
                     />
 
                     {struk ? (
-                        <StrukPesanan struk={struk} onTutup={() => setStruk(null)} />
+                        <StrukPesanan key={struk.dibuat} struk={struk} onTutup={() => setStruk(null)} />
                     ) : (
                         <FormPesan totalItem={totalItem} onKirim={kirimPesanan} />
                     )}
                 </aside>
             </main>
+
+            <RiwayatPesanan
+                riwayat={riwayat}
+                onLihat={setStruk}
+                onHapus={hapusRiwayat}
+                onHapusSemua={hapusSemuaRiwayat}
+            />
 
             <Footer />
         </>
