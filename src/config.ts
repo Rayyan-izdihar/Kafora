@@ -4,4 +4,6 @@ export const SITUS = {
   lengkap: 'Kedai Kafora',    // dipakai di judul hero
   tagline: 'Pesan sendiri dari meja, tanpa antre.',
   pemilik: 'Muhammad Rayyan Izdihar',
-} as const
+  jamBuka: 'Buka mulai pukul 08.00 WITA',
+  alamat: '',   // kosong = tidak ditampilkan
+}

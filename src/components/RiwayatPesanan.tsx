@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Struk } from '../types'
+import { gerakBoleh, gsap, munculSaatScroll, useGSAP } from '../lib/animasi'
 import { formatRupiah, formatWaktu } from '../utils/format'
 
 interface RiwayatPesananProps {
@@ -14,11 +15,76 @@ const ringkasItem = (struk: Struk): string =>
 
 function RiwayatPesanan({ riwayat, onLihat, onHapus, onHapusSemua }: RiwayatPesananProps) {
     const [konfirmasi, setKonfirmasi] = useState(false)
+    const ref = useRef<HTMLElement>(null)
+    const dibuatTeratas = riwayat[0]?.dibuat
+    const teratasSebelumnya = useRef(dibuatTeratas)
+
+    // Judul dan kartu yang sudah ada muncul saat bagian ini masuk layar
+    useGSAP(() => {
+        if (!gerakBoleh()) return
+        munculSaatScroll(gsap.utils.toArray<HTMLElement>('[data-riwayat-judul], [data-riwayat]'))
+    }, { scope: ref })
+
+    // Pesanan yang baru dikirim masuk di urutan paling atas
+    useGSAP(() => {
+        const sebelumnya = teratasSebelumnya.current
+        const barusanDitambah = dibuatTeratas !== undefined && (sebelumnya === undefined || dibuatTeratas > sebelumnya)
+
+        if (barusanDitambah && gerakBoleh()) {
+            gsap.from(gsap.utils.toArray<HTMLElement>('[data-riwayat]')[0], {
+                opacity: 0,
+                scale: 0.95,
+                y: -8,
+                duration: 0.35,
+                ease: 'power2.out',
+                clearProps: 'transform,opacity',
+            })
+        }
+
+        teratasSebelumnya.current = dibuatTeratas
+    }, { scope: ref, dependencies: [dibuatTeratas] })
+
+    const { contextSafe } = useGSAP({ scope: ref })
+
+    // Hapus: kartu memudar dulu (lebih cepat dari saat muncul), baru dihapus dari daftar
+    const hapusSatu = contextSafe((kartu: HTMLElement | null, dibuat: number) => {
+        if (!kartu || !gerakBoleh()) {
+            onHapus(dibuat)
+            return
+        }
+        if (gsap.isTweening(kartu)) return
+
+        gsap.to(kartu, {
+            opacity: 0,
+            scale: 0.95,
+            duration: 0.2,
+            ease: 'power2.in',
+            onComplete: () => onHapus(dibuat),
+        })
+    })
+
+    const hapusSemua = contextSafe(() => {
+        const semuaKartu = gsap.utils.toArray<HTMLElement>('[data-riwayat]')
+
+        if (semuaKartu.length === 0 || !gerakBoleh()) {
+            onHapusSemua()
+            return
+        }
+
+        gsap.to(semuaKartu, {
+            opacity: 0,
+            y: -8,
+            duration: 0.2,
+            ease: 'power2.in',
+            stagger: 0.03,
+            onComplete: onHapusSemua,
+        })
+    })
 
     return (
-        <section id="riwayat" className="mx-auto mt-20 max-w-7xl px-5">
+        <section ref={ref} id="riwayat" className="mx-auto mt-20 max-w-7xl px-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
+                <div data-riwayat-judul>
                     <h2 className="text-3xl font-extrabold text-coffee">Riwayat Pesanan</h2>
                     <p className="mt-1 font-semibold text-coffee/70">
                         Tersimpan di perangkat ini saja. Kamu bisa menghapusnya kapan saja.
@@ -33,7 +99,7 @@ function RiwayatPesanan({ riwayat, onLihat, onHapus, onHapusSemua }: RiwayatPesa
                                 type="button"
                                 className="cursor-pointer rounded-full bg-coffee px-4 py-2 text-sm font-bold text-cream transition active:scale-95"
                                 onClick={() => {
-                                    onHapusSemua()
+                                    hapusSemua()
                                     setKonfirmasi(false)
                                 }}
                             >
@@ -66,7 +132,7 @@ function RiwayatPesanan({ riwayat, onLihat, onHapus, onHapusSemua }: RiwayatPesa
             ) : (
                 <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {riwayat.map((struk) => (
-                        <li key={struk.dibuat} className="flex flex-col rounded-3xl bg-white p-5 text-coffee shadow-sm">
+                        <li key={struk.dibuat} data-riwayat className="flex flex-col rounded-3xl bg-white p-5 text-coffee shadow-sm">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <p className="font-extrabold text-ink">{formatWaktu(struk.dibuat)}</p>
@@ -82,7 +148,7 @@ function RiwayatPesanan({ riwayat, onLihat, onHapus, onHapusSemua }: RiwayatPesa
                             <div className="mt-auto flex gap-2 pt-4">
                                 <button
                                     type="button"
-                                    className="rounded-full bg-coffee px-4 py-2 text-sm font-bold text-cream transition hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+                                    className="cursor-pointer rounded-full bg-coffee px-4 py-2 text-sm font-bold text-cream transition hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
                                     onClick={() => onLihat(struk)}
                                 >
                                     Lihat struk
@@ -90,8 +156,8 @@ function RiwayatPesanan({ riwayat, onLihat, onHapus, onHapusSemua }: RiwayatPesa
                                 <button
                                     type="button"
                                     aria-label={`Hapus pesanan ${formatWaktu(struk.dibuat)}`}
-                                    className="rounded-full bg-cream px-4 py-2 text-sm font-bold text-coffee transition hover:bg-tan active:scale-95"
-                                    onClick={() => onHapus(struk.dibuat)}
+                                    className="cursor-pointer rounded-full bg-cream px-4 py-2 text-sm font-bold text-coffee transition hover:bg-tan active:scale-95"
+                                    onClick={(e) => hapusSatu(e.currentTarget.closest('li'), struk.dibuat)}
                                 >
                                     Hapus
                                 </button>

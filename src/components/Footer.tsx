@@ -4,6 +4,7 @@ import { SITUS } from '../config'
 const tautan = [
     { teks: 'Menu', href: '#menu' },
     { teks: 'Pesanan', href: '#pesanan' },
+    { teks: 'Riwayat', href: '#riwayat' },
 ]
 
 function Footer() {
@@ -15,6 +16,8 @@ function Footer() {
                     <div>
                         <p className="text-xl font-extrabold">{SITUS.singkat}</p>
                         <p className="font-semibold text-cream/80">{SITUS.tagline}</p>
+                        <p className="mt-1 text-sm font-semibold text-cream/80">{SITUS.jamBuka}</p>
+                        {SITUS.alamat && <p className="text-sm font-semibold text-cream/80">{SITUS.alamat}</p>}
                     </div>
                 </div>
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Struk } from '../types'
+import { gerakBoleh, gsap, useGSAP } from '../lib/animasi'
 import { formatRupiah, formatWaktu, teksPilihan } from '../utils/format'
 
 interface StrukPesananProps {
@@ -27,14 +28,34 @@ function StrukPesanan({ struk, onTutup }: StrukPesananProps) {
         ref.current?.scrollIntoView({ behavior: kurangiGerak ? 'auto' : 'smooth', block: 'nearest' })
     }, [])
 
+    // Struk "keluar" dari atas ke bawah, ikon centang membal, lalu item muncul satu per satu
+    useGSAP(() => {
+        if (!gerakBoleh()) return
+
+        gsap.timeline({ defaults: { ease: 'power2.out' } })
+            .fromTo(
+                ref.current,
+                { clipPath: 'inset(0% 0% 100% 0%)' },
+                { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, clearProps: 'clipPath' },
+            )
+            .from('[data-struk="ikon"]', { scale: 0, duration: 0.45, ease: 'back.out(2)', clearProps: 'transform' }, 0.15)
+            .from('[data-struk="item"]', {
+                y: 8,
+                opacity: 0,
+                duration: 0.3,
+                stagger: 0.05,
+                clearProps: 'transform,opacity',
+            }, 0.35)
+    }, { scope: ref })
+
     return (
         <div
             ref={ref}
             role="status"
-            className="relative animate-masuk rounded-[2rem] bg-white p-6 text-coffee motion-reduce:animate-none"
+            className="relative rounded-[2rem] bg-white p-6 text-coffee"
         >
             <div className="text-center">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-tan text-coffee">
+                <span data-struk="ikon" className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-tan text-coffee">
                     <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>
@@ -50,7 +71,7 @@ function StrukPesanan({ struk, onTutup }: StrukPesananProps) {
 
             <ul className="divide-y divide-coffee/10">
                 {struk.item.map((item) => (
-                    <li key={item.kunci} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                    <li key={item.kunci} data-struk="item" className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                         <span className="grid h-9 min-w-9 shrink-0 place-items-center rounded-full bg-cream px-2 text-sm font-extrabold">
                             {`${item.jumlah}×`}
                         </span>

@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { pilihanAwal } from '../data/menu'
-import type { Kategori, Menu, PilihanMenu } from '../types'
+import { gerakBoleh, gsap, munculSaatScroll, ScrollTrigger, useGSAP } from '../lib/animasi'
+import type { Kategori, Menu, PilihanKategori, PilihanMenu } from '../types'
 import { formatRupiah } from '../utils/format'
 
 interface MenuCardProps {
     detailMenu: Menu[]
+    kategoriDipilih: PilihanKategori
     onTambah: (menu: Menu, pilihan?: PilihanMenu) => void
 }
 
@@ -83,7 +85,7 @@ function KartuMenu({ menu, onTambah }: { menu: Menu; onTambah: MenuCardProps['on
     const punyaPilihan = menu.kategori !== 'Makanan'
 
     return (
-        <div className={`flex flex-col rounded-3xl bg-white p-5 shadow-sm ${menu.tersedia ? '' : 'opacity-70'}`}>
+        <div className={`flex h-full flex-col rounded-3xl bg-white p-5 shadow-sm ${menu.tersedia ? '' : 'opacity-70'}`}>
             <div className="flex items-start gap-4">
                 <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${warnaIkon[menu.kategori]}`}>
                     <IkonKategori kategori={menu.kategori} />
@@ -137,7 +139,21 @@ function KartuMenu({ menu, onTambah }: { menu: Menu; onTambah: MenuCardProps['on
     )
 }
 
-function MenuCard({ detailMenu, onTambah }: MenuCardProps) {
+function MenuCard({ detailMenu, kategoriDipilih, onTambah }: MenuCardProps) {
+    const ref = useRef<HTMLDivElement>(null)
+    const daftarId = detailMenu.map((menu) => menu.id).join(',')
+
+    // Kartu muncul bertahap saat masuk layar; diulang saat kategori berganti
+    useGSAP(() => {
+        if (!gerakBoleh()) return
+        munculSaatScroll(gsap.utils.toArray<HTMLElement>('[data-kartu]'))
+    }, { scope: ref, dependencies: [kategoriDipilih], revertOnUpdate: true })
+
+    // Hasil cari/urut berubah => tinggi halaman berubah, hitung ulang posisi pemicu scroll
+    useGSAP(() => {
+        ScrollTrigger.refresh()
+    }, { dependencies: [daftarId] })
+
     if (detailMenu.length === 0) {
         return (
             <p className="mt-6 rounded-3xl bg-white p-6 text-center font-semibold text-coffee">
@@ -147,9 +163,11 @@ function MenuCard({ detailMenu, onTambah }: MenuCardProps) {
     }
 
     return (
-        <div className="mt-6 grid md:grid-cols-3 gap-4">
+        <div ref={ref} className="mt-6 grid md:grid-cols-3 gap-4">
             {detailMenu.map((menu) => (
-                <KartuMenu key={menu.id} menu={menu} onTambah={onTambah} />
+                <div key={menu.id} data-kartu className="h-full">
+                    <KartuMenu menu={menu} onTambah={onTambah} />
+                </div>
             ))}
         </div>
     )
