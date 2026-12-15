@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { motion } from 'motion/react'
 import type { Struk } from '../types'
 import { gerakBoleh, gsap, useGSAP } from '../lib/animasi'
 import { formatRupiah, formatWaktu, teksPilihan } from '../utils/format'
@@ -49,9 +50,12 @@ function StrukPesanan({ struk, onTutup }: StrukPesananProps) {
     }, { scope: ref })
 
     return (
-        <div
+        <motion.div
             ref={ref}
             role="status"
+            // Masuknya diurus GSAP (efek kertas keluar), jadi Motion hanya mengurus KELUARNYA
+            initial={false}
+            exit={{ opacity: 0, y: -12, transition: { duration: 0.18 } }}
             className="relative rounded-[2rem] bg-white p-6 text-coffee"
         >
             <div className="text-center">
@@ -100,7 +104,7 @@ function StrukPesanan({ struk, onTutup }: StrukPesananProps) {
             >
                 Pesan lagi
             </button>
-        </div>
+        </motion.div>
     )
 }
 

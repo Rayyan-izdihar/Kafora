@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { pilihanAwal } from '../data/menu'
-import { gerakBoleh, gsap, munculSaatScroll, ScrollTrigger, useGSAP } from '../lib/animasi'
-import type { Kategori, Menu, PilihanKategori, PilihanMenu } from '../types'
+import { gerakBoleh, gsap, munculSaatScroll, ScrollTrigger, useGSAP, useSudahDimuat } from '../lib/animasi'
+import type { Kategori, Menu, PilihanMenu } from '../types'
 import { formatRupiah } from '../utils/format'
 
 interface MenuCardProps {
     detailMenu: Menu[]
-    kategoriDipilih: PilihanKategori
     onTambah: (menu: Menu, pilihan?: PilihanMenu) => void
 }
 
@@ -78,14 +78,23 @@ function ChipPilihan({ aktif, onUbah, children }: ChipPilihanProps) {
     )
 }
 
-function KartuMenu({ menu, onTambah }: { menu: Menu; onTambah: MenuCardProps['onTambah'] }) {
+function KartuMenu({ menu, indeks, onTambah }: { menu: Menu; indeks: number; onTambah: MenuCardProps['onTambah'] }) {
     const [pilihan, setPilihan] = useState<PilihanMenu>(pilihanAwal)
 
     // Hanya minuman yang punya pilihan gula & es
     const punyaPilihan = menu.kategori !== 'Makanan'
 
     return (
-        <div className={`flex h-full flex-col rounded-3xl bg-white p-5 shadow-sm ${menu.tersedia ? '' : 'opacity-70'}`}>
+        <motion.div
+            // Motion mengurus POSISI dan MASUK/KELUAR kartu (GSAP mengurus pembungkus luarnya)
+            layout="position"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: menu.tersedia ? 1 : 0.7, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+            // delay: kartu yang baru masuk muncul berurutan per kolom (kolom 1, 2, lalu 3)
+            transition={{ duration: 0.2, delay: (indeks % 3) * 0.05, layout: { type: 'spring', stiffness: 350, damping: 30 } }}
+            className="flex h-full flex-col rounded-3xl bg-white p-5 shadow-sm"
+        >
             <div className="flex items-start gap-4">
                 <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${warnaIkon[menu.kategori]}`}>
                     <IkonKategori kategori={menu.kategori} />
@@ -135,40 +144,46 @@ function KartuMenu({ menu, onTambah }: { menu: Menu; onTambah: MenuCardProps['on
                     Tambah
                 </button>
             </div>
-        </div>
+        </motion.div>
     )
 }
 
-function MenuCard({ detailMenu, kategoriDipilih, onTambah }: MenuCardProps) {
+function MenuCard({ detailMenu, onTambah }: MenuCardProps) {
     const ref = useRef<HTMLDivElement>(null)
     const daftarId = detailMenu.map((menu) => menu.id).join(',')
 
-    // Kartu muncul setiap kali masuk layar; dibuat ulang saat kategori berganti
-    useGSAP(() => {
-        if (!gerakBoleh()) return
-        munculSaatScroll(gsap.utils.toArray<HTMLElement>('[data-kartu]'), { kolom: 2 })
-    }, { scope: ref, dependencies: [kategoriDipilih], revertOnUpdate: true })
+    const sudahDimuat = useSudahDimuat()
 
-    // Hasil cari/urut berubah => tinggi halaman berubah, hitung ulang posisi pemicu scroll
+    // GSAP: kartu muncul saat di-scroll. Dijalankan ulang setiap daftar berubah (kategori, cari,
+    // urut) supaya posisi pemicu scroll mengikuti posisi kartu yang baru.
     useGSAP(() => {
         ScrollTrigger.refresh()
-    }, { dependencies: [daftarId] })
-
-    if (detailMenu.length === 0) {
-        return (
-            <p className="mt-6 rounded-3xl bg-white p-6 text-center font-semibold text-coffee">
-                Menu tidak ditemukan. Coba kata kunci atau kategori lain.
-            </p>
-        )
-    }
+        if (!gerakBoleh()) return
+        munculSaatScroll(gsap.utils.toArray<HTMLElement>('[data-kartu]'), { kolom: 3, langsung: sudahDimuat.current })
+    }, { scope: ref, dependencies: [daftarId], revertOnUpdate: true })
 
     return (
-        <div ref={ref} className="mt-6 grid md:grid-cols-3 gap-4">
-            {detailMenu.map((menu) => (
-                <div key={menu.id} data-kartu className="h-full">
-                    <KartuMenu menu={menu} onTambah={onTambah} />
-                </div>
-            ))}
+        // relative: wajib untuk mode="popLayout", karena kartu yang keluar "dicabut" dari grid
+        // dan diletakkan absolute di tempatnya semula sambil memudar.
+        <div ref={ref} className="relative mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence initial={false} mode="popLayout">
+                {detailMenu.map((menu, indeks) => (
+                    <div key={menu.id} data-kartu className="h-full">
+                        <KartuMenu menu={menu} indeks={indeks} onTambah={onTambah} />
+                    </div>
+                ))}
+            </AnimatePresence>
+
+            {detailMenu.length === 0 && (
+                <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.2, duration: 0.2 }}
+                    className="col-span-full rounded-3xl bg-white p-6 text-center font-semibold text-coffee"
+                >
+                    Menu tidak ditemukan. Coba kata kunci atau kategori lain.
+                </motion.p>
+            )}
         </div>
     )
 }

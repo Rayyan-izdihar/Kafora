@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AnimatePresence, MotionConfig } from 'motion/react'
 
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -88,7 +89,8 @@ function App() {
     }
 
     return (
-        <>
+        // reducedMotion="user": Motion ikut mematikan gerak kalau perangkat meminta "kurangi gerak"
+        <MotionConfig reducedMotion="user">
             <Navbar totalItem={totalItem} totalHarga={totalHarga} />
 
             <Hero />
@@ -106,7 +108,6 @@ function App() {
 
                     <MenuCard
                         detailMenu={menuTampil}
-                        kategoriDipilih={kategoriDipilih}
                         onTambah={tambahPesanan}
                     />
                 </div>
@@ -120,11 +121,14 @@ function App() {
                         onKosongkan={kosongkanPesanan}
                     />
 
-                    {struk ? (
-                        <StrukPesanan key={struk.dibuat} struk={struk} onTutup={() => setStruk(null)} />
-                    ) : (
-                        <FormPesan totalItem={totalItem} onKirim={kirimPesanan} />
-                    )}
+                    {/* mode="wait": struk/form lama keluar dulu, baru yang baru masuk */}
+                    <AnimatePresence mode="wait" initial={false}>
+                        {struk ? (
+                            <StrukPesanan key={struk.dibuat} struk={struk} onTutup={() => setStruk(null)} />
+                        ) : (
+                            <FormPesan key="form" totalItem={totalItem} onKirim={kirimPesanan} />
+                        )}
+                    </AnimatePresence>
                 </aside>
             </main>
 
@@ -136,7 +140,7 @@ function App() {
             />
 
             <Footer />
-        </>
+        </MotionConfig>
     )
 }
 

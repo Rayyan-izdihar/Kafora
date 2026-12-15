@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import type { SyntheticEvent } from 'react'
 
 interface FormPesanProps {
@@ -30,7 +31,13 @@ function FormPesan({ totalItem, onKirim }: FormPesanProps) {
     }
 
     return (
-        <div className="bg-coffee rounded-[2rem] text-cream p-6">
+        <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
+            className="bg-coffee rounded-[2rem] text-cream p-6"
+        >
             <h3 className="text-xl font-extrabold mb-4">Form Pemesanan</h3>
 
             <form onSubmit={handleSubmit}>
@@ -74,7 +81,7 @@ function FormPesan({ totalItem, onKirim }: FormPesanProps) {
                     Kirim Pesanan
                 </button>
             </form>
-        </div>
+        </motion.div>
     )
 }
 
