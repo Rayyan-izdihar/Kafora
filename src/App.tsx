@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'motion/react'
 
 import Navbar from './components/Navbar'
@@ -11,6 +11,7 @@ import StrukPesanan from './components/StrukPesanan'
 import RiwayatPesanan from './components/RiwayatPesanan'
 import Footer from './components/Footer'
 
+import { mulaiScrollHalus } from './lib/scroll'
 import { detailMenu } from './data/menu'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { buatKunci, hitungTotal } from './utils/format'
@@ -26,6 +27,8 @@ function App() {
     const [pesanan, setPesanan] = useLocalStorage<ItemPesanan[]>('kafora:pesanan', [], Array.isArray)
     const [riwayat, setRiwayat] = useLocalStorage<Struk[]>('kafora:riwayat', [], Array.isArray)
     const [struk, setStruk] = useState<Struk | null>(null)
+
+    useEffect(() => mulaiScrollHalus(), [])
 
     const { totalItem, totalHarga } = hitungTotal(pesanan)
 

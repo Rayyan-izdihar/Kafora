@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 import type { Struk } from '../types'
+import { pastikanTerlihat } from '../lib/scroll'
 import { gerakBoleh, gsap, useGSAP } from '../lib/animasi'
 import { formatRupiah, formatWaktu, teksPilihan } from '../utils/format'
 
@@ -23,10 +24,9 @@ function Pemisah() {
 function StrukPesanan({ struk, onTutup }: StrukPesananProps) {
     const ref = useRef<HTMLDivElement>(null)
 
-    // Geser halaman ke struk supaya pelanggan di HP tidak melewatkannya
+    // Geser halaman ke struk (lewat Lenis) kalau belum terlihat utuh
     useEffect(() => {
-        const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ref.current?.scrollIntoView({ behavior: kurangiGerak ? 'auto' : 'smooth', block: 'nearest' })
+        if (ref.current) pastikanTerlihat(ref.current)
     }, [])
 
     // Struk "keluar" dari atas ke bawah, ikon centang membal, lalu item muncul satu per satu

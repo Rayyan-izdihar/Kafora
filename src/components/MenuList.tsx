@@ -20,7 +20,7 @@ function MenuList({
     setUrutan,
 }: MenuListProps) {
     return (
-        <div id="menu" className="pt-20">
+        <div id="menu" className="mt-20">
             <h2 className="text-3xl font-extrabold text-coffee">
                 Menu
             </h2>
