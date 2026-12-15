@@ -143,10 +143,10 @@ function MenuCard({ detailMenu, kategoriDipilih, onTambah }: MenuCardProps) {
     const ref = useRef<HTMLDivElement>(null)
     const daftarId = detailMenu.map((menu) => menu.id).join(',')
 
-    // Kartu muncul bertahap saat masuk layar; diulang saat kategori berganti
+    // Kartu muncul setiap kali masuk layar; dibuat ulang saat kategori berganti
     useGSAP(() => {
         if (!gerakBoleh()) return
-        munculSaatScroll(gsap.utils.toArray<HTMLElement>('[data-kartu]'))
+        munculSaatScroll(gsap.utils.toArray<HTMLElement>('[data-kartu]'), { kolom: 2 })
     }, { scope: ref, dependencies: [kategoriDipilih], revertOnUpdate: true })
 
     // Hasil cari/urut berubah => tinggi halaman berubah, hitung ulang posisi pemicu scroll

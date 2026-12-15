@@ -11,24 +11,24 @@ export { gsap, ScrollTrigger, useGSAP }
 export const gerakBoleh = (): boolean =>
   !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Elemen disembunyikan dulu, lalu muncul bertahap saat masuk layar
-export function munculSaatScroll(elemen: HTMLElement[], jarak = 16) {
-  if (elemen.length === 0) return
-
-  gsap.set(elemen, { opacity: 0, y: jarak })
-
-  ScrollTrigger.batch(elemen, {
-    start: 'top 92%',
-    once: true,
-    onEnter: (batch) =>
-      gsap.to(batch, {
-        opacity: 1,
-        y: 0,
-        duration: 0.4,
-        ease: 'power2.out',
-        stagger: 0.04,
-        overwrite: true,
-        clearProps: 'transform,opacity',
-      }),
+export function munculSaatScroll(
+  elemen: HTMLElement[],
+  { jarak = 40, kolom = 3 }: { jarak?: number; kolom?: number } = {},
+) {
+  elemen.forEach((el, i) => {
+    gsap.from(el, {
+      opacity: 0,
+      y: jarak,
+      scale: 0.96,
+      duration: 0.6,
+      ease: 'power3.out',
+      // Kartu dalam satu baris muncul berurutan: kiri dulu, lalu yang di sebelahnya
+      delay: (i % kolom) * 0.08,
+      scrollTrigger: {
+        trigger: el,          // pemicunya elemen ini sendiri
+        start: 'top 80%',     // mulai saat bagian ATAS elemen mencapai 88% tinggi layar
+        toggleActions: 'play none none reverse',
+      },
+    })
   })
 }

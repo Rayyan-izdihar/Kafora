@@ -30,12 +30,25 @@ function Hero() {
                 duration: 0.6,
                 clearProps: 'transform,opacity',
             }, 0.15)
+
+        const pemicuHero = { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: 2 }
+
+        // Parallax: dua lingkaran bergerak berlawanan arah, kecepatannya beda dari scroll
+        gsap.to('[data-hero="bulat-kiri"]', { y: 90, ease: 'none', scrollTrigger: pemicuHero })
+        gsap.to('[data-hero="bulat-kanan"]', { y: -60, ease: 'none', scrollTrigger: pemicuHero })
+
+        gsap.to('[data-hero="teks"]', {
+            opacity: 0,
+            y: -40,
+            ease: 'none',
+            scrollTrigger: { trigger: ref.current, start: 'top top', end: 'center top', scrub: 0.5 },
+        })
     }, { scope: ref })
 
     return (
         <section ref={ref} className="relative overflow-hidden rounded-b-[3rem] bg-tan px-5 py-16 lg:py-24">
-            <div className="absolute -left-16 top-8 h-40 w-40 rounded-full bg-cream/40"></div>
-            <div className="absolute -right-10 bottom-6 h-32 w-32 rounded-full bg-coffee/30"></div>
+            <div data-hero="bulat-kiri" className="absolute -left-16 top-8 h-40 w-40 rounded-full bg-cream/40"></div>
+            <div data-hero="bulat-kanan" className="absolute -right-10 bottom-6 h-32 w-32 rounded-full bg-coffee/30"></div>
 
             <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
                 <div data-hero="teks">
