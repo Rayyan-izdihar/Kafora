@@ -17,6 +17,8 @@ Web simulasi pemesanan untuk kedai kopi. Pelanggan memilih menu, mengisi nama da
   <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/GSAP-88CE02?style=flat-square&logo=greensock&logoColor=black" alt="GSAP" />
+  <img src="https://img.shields.io/badge/Motion-0055FF?style=flat-square&logo=framer&logoColor=white" alt="Motion" />
+  <img src="https://img.shields.io/badge/Lenis-111111?style=flat-square" alt="Lenis" />
 </p>
 
 <p align="center">
@@ -24,6 +26,7 @@ Web simulasi pemesanan untuk kedai kopi. Pelanggan memilih menu, mengisi nama da
   <a href="#tampilan">Tampilan</a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#teknologi">Teknologi</a> ·
+  <a href="#animasi">Animasi</a> ·
   <a href="#cara-menjalankan">Instalasi</a> ·
   <a href="#struktur-folder">Struktur</a> ·
   <a href="#menyesuaikan-untuk-kedaimu">Kustomisasi & catatan</a> ·
@@ -70,8 +73,7 @@ Proyek ini **hanya simulasi dari sisi pelanggan**. Tidak ada server, database, a
 - **Struk pesanan** setelah pesanan dikirim.
 - **Riwayat pesanan** yang bisa dilihat ulang dan dihapus kapan saja (maksimal 20 pesanan terakhir).
 - **Pesanan tidak hilang** saat halaman di-refresh, karena disimpan di `localStorage`.
-- **Animasi GSAP** pada hero, kartu menu, keranjang, struk, dan riwayat. Animasi otomatis dilewati jika perangkat memakai pengaturan *kurangi gerak*.
-- **Responsif** untuk layar HP sampai desktop.
+- **Tampilan responsif dan halus** untuk layar HP sampai desktop, dengan animasi (lihat bagian [Animasi](#animasi)).
 
 ## Teknologi
 
@@ -81,7 +83,23 @@ Proyek ini **hanya simulasi dari sisi pelanggan**. Tidak ada server, database, a
 | Bahasa | TypeScript |
 | Build tool | Vite |
 | Styling | Tailwind CSS |
-| Animasi | GSAP dan `@gsap/react` |
+| Animasi halaman dan scroll | GSAP, `@gsap/react`, dan ScrollTrigger |
+| Animasi elemen React (masuk, keluar, berpindah) | Motion (`motion/react`) |
+| Smooth scroll | Lenis |
+
+## Animasi
+
+Tiga library animasi dipakai bersama, dengan pembagian tugas yang jelas supaya tidak saling bentrok:
+
+| Library | Tugasnya | Contoh di Kafora | File |
+| --- | --- | --- | --- |
+| GSAP dan ScrollTrigger | Animasi yang terikat halaman dan posisi scroll | Hero masuk, parallax, garis progres, navbar menempel, kartu muncul saat di-scroll, keranjang | `Hero.tsx`, `Navbar.tsx`, `RingkasanPesanan.tsx`, `lib/animasi.ts` |
+| Motion | Elemen React yang masuk, keluar, dan berpindah posisi | Kartu riwayat dihapus, struk ditutup, menu diurutkan atau disaring | `MenuCard.tsx`, `RiwayatPesanan.tsx`, `App.tsx` |
+| Lenis | Scroll halus dan tautan `#anchor` yang meluncur | Tombol "Lihat Menu", badge keranjang, tautan footer | `lib/scroll.ts` |
+
+Dua library tidak boleh menganimasikan elemen yang sama. Pada kartu menu dan riwayat, elemen luar dipegang GSAP (muncul saat di-scroll) dan elemen dalam dipegang Motion (masuk, keluar, dan bergeser).
+
+Pengguna yang mengaktifkan pengaturan *kurangi gerak* di perangkatnya tidak akan melihat animasi: GSAP dilewati lewat `gerakBoleh()`, Motion lewat `MotionConfig reducedMotion="user"`, dan Lenis tidak dijalankan.
 
 ## Cara menjalankan
 
@@ -114,6 +132,7 @@ Buka alamat yang muncul di terminal (biasanya `http://localhost:5173`).
 
 ```
 Kafora/
+├── docs/                      # gambar untuk README (header dan screenshot)
 ├── public/
 │   └── favicon.svg
 ├── src/
@@ -134,7 +153,8 @@ Kafora/
 │   ├── hooks/
 │   │   └── useLocalStorage.ts # state yang tersimpan di browser
 │   ├── lib/
-│   │   └── animasi.ts         # pengaturan GSAP
+│   │   ├── animasi.ts         # pengaturan GSAP dan ScrollTrigger
+│   │   └── scroll.ts          # smooth scroll Lenis dan tautan anchor
 │   ├── utils/
 │   │   └── format.ts          # format rupiah, waktu, dan total
 │   ├── App.tsx
